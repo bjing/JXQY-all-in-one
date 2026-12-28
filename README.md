@@ -101,6 +101,15 @@ cd android
 
 ### Linux
 
+如果不希望在宿主机安装编译器和开发包，可以使用 Docker 构建并运行测试：
+
+```sh
+bash linux/docker-build.sh --tests
+```
+
+只运行无需游戏资源和媒体依赖的单元测试可使用 `--unit-tests`；构建 Release 游戏可省略参数。
+环境、缓存目录和限制见 [Docker 构建说明](linux/README-docker.md)。
+
 当前 Linux 正式目标为 x86_64。Ubuntu/Debian 可先安装平台开发包：
 
 ```sh

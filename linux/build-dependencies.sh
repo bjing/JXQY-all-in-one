@@ -7,8 +7,8 @@ repository_root="$(cd -- "${script_dir}/.." && pwd)"
 # shellcheck source=dependencies.lock
 source "${script_dir}/dependencies.lock"
 
-dependency_root="${repository_root}/ThirdParty/devel/linux/x86_64"
-download_cache="${repository_root}/build/linux-dependencies/downloads"
+dependency_root="${JXQY_LINUX_DEPENDENCY_ROOT:-${repository_root}/ThirdParty/devel/linux/x86_64}"
+download_cache="${JXQY_BUILD_ROOT:-${repository_root}/build}/linux-dependencies/downloads"
 dependency_set_id="SDL3=${SDL3_VERSION};SDL3_image=${SDL3_IMAGE_VERSION};SDL3_ttf=${SDL3_TTF_VERSION};SDL3_mixer=${SDL3_MIXER_VERSION};FreeType=${FREETYPE_VERSION};FFmpeg=${FFMPEG_VERSION}"
 
 required_files=(
@@ -125,7 +125,7 @@ if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
     exit 1
 fi
 
-parallel_jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || true)"
+parallel_jobs="${JXQY_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || true)}"
 if [[ ! "${parallel_jobs}" =~ ^[1-9][0-9]*$ ]]; then
     parallel_jobs=2
 fi

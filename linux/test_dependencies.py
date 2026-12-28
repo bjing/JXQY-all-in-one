@@ -2,6 +2,7 @@
 """Run with python3 linux/test_dependencies.py on Linux (no downloads/builds)."""
 
 from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
@@ -32,9 +33,12 @@ class DependencyCheckTests(unittest.TestCase):
                 ("SDL3_ttf", "SDL3_TTF_VERSION"), ("SDL3_mixer", "SDL3_MIXER_VERSION"),
                 ("FreeType", "FREETYPE_VERSION"), ("FFmpeg", "FFMPEG_VERSION")))
 
+            check_env = dict(os.environ)
+            check_env.pop("JXQY_LINUX_DEPENDENCY_ROOT", None)
+
             def check(passes):
                 result = subprocess.run(["bash", str(root / "linux/build-dependencies.sh"),
-                    "--check"], capture_output=True, timeout=5)
+                    "--check"], capture_output=True, timeout=5, env=check_env)
                 self.assertEqual(result.returncode == 0, passes, result.stderr.decode())
 
             for ending in (b"\n", b"\r\n"):
@@ -59,6 +63,12 @@ class DependencyCheckTests(unittest.TestCase):
             link.unlink()
             manifest.unlink()
             check(False)
+            manifest.write_text(expected + "\n")
+            relocated = root / "custom dependencies"
+            dependency.rename(relocated)
+            check(False)
+            check_env["JXQY_LINUX_DEPENDENCY_ROOT"] = str(relocated)
+            check(True)
 
 
 if __name__ == "__main__":
