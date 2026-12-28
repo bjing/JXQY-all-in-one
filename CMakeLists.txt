@@ -201,7 +201,8 @@ elseif(UNIX AND NOT APPLE)
     endif()
 
     set(JXQY_LINUX_DEPENDENCY_ROOT
-        "${THIRD_PARTY_DIR}/devel/linux/${_JXQY_LINUX_PROCESSOR}")
+        "${THIRD_PARTY_DIR}/devel/linux/${_JXQY_LINUX_PROCESSOR}"
+        CACHE PATH "Linux SDL and FFmpeg dependency directory")
     set(JXQY_LINUX_INCLUDE_DIR "${JXQY_LINUX_DEPENDENCY_ROOT}/include")
     set(JXQY_LINUX_LIBRARY_DIR "${JXQY_LINUX_DEPENDENCY_ROOT}/lib")
 
@@ -1036,6 +1037,14 @@ add_test(NAME jxqy-editor-run-orchestration-tests
 option(JXQY_ENABLE_PYTHON_CONTRACT_TESTS
     "Register Python source and runtime contract tests" ON)
 if(JXQY_ENABLE_PYTHON_CONTRACT_TESTS)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_test(NAME jxqy-linux-container-launcher-tests
+            COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/linux/test_docker_build.py")
+        add_test(NAME jxqy-linux-dependency-check-tests
+            COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/linux/test_dependencies.py")
+        set_tests_properties(jxqy-linux-container-launcher-tests jxqy-linux-dependency-check-tests
+            PROPERTIES LABELS "unit" TIMEOUT 30)
+    endif()
     add_test(NAME jxqy-scaffold-test-mod-contracts
         COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_scaffold_test_mod.py")
     add_test(NAME jxqy-run-mod-scenario-smoke-contracts

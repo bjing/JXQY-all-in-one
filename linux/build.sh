@@ -8,7 +8,8 @@ build_type="Release"
 build_testing="OFF"
 build_automation_tools="OFF"
 enable_automation_hooks="OFF"
-build_directory="${repository_root}/build/linux-release"
+build_root="${JXQY_BUILD_ROOT:-${repository_root}/build}"
+build_directory="${build_root}/linux-release"
 build_tests=false
 
 build_jobs="${JXQY_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || true)}"
@@ -32,7 +33,7 @@ if (( $# == 1 )); then
             build_testing="ON"
             build_automation_tools="ON"
             enable_automation_hooks="ON"
-            build_directory="${repository_root}/build/linux-tests"
+            build_directory="${build_root}/linux-tests"
             build_tests=true
             ;;
         *)
@@ -48,6 +49,11 @@ if ! bash "${script_dir}/build-dependencies.sh" --check; then
     bash "${script_dir}/build-dependencies.sh"
 fi
 
+dependency_arguments=()
+if [[ -n "${JXQY_LINUX_DEPENDENCY_ROOT:-}" ]]; then
+    dependency_arguments+=("-DJXQY_LINUX_DEPENDENCY_ROOT=${JXQY_LINUX_DEPENDENCY_ROOT}")
+fi
+
 cmake \
     -S "${repository_root}" \
     -B "${build_directory}" \
@@ -55,7 +61,8 @@ cmake \
     -DBUILD_TESTING="${build_testing}" \
     -DJXQY_BUILD_AUTOMATION_TOOLS="${build_automation_tools}" \
     -DJXQY_ENABLE_AUTOMATION_HOOKS="${enable_automation_hooks}" \
-    -DJXQY_BUILD_BENCHMARKS=OFF
+    -DJXQY_BUILD_BENCHMARKS=OFF \
+    "${dependency_arguments[@]}"
 
 if [[ "${build_tests}" == true ]]; then
     cmake --build "${build_directory}" --parallel "${build_jobs}"

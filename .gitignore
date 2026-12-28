@@ -519,6 +519,9 @@ build/
 
 ################################ Linux Files ################################
 linux/build/
+/linux/docker-assets.local
+/bin/linux/*
+!/bin/linux/*.sh
 
 ################################ Starter Files ################################
 starter/*/
