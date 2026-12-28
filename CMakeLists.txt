@@ -659,6 +659,10 @@ include(CTest)
 if(BUILD_TESTING)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
+if(NOT JXQY_FORCE_MOBILE_UI)
+    add_subdirectory(src/tests/desktop_display_settings)
+endif()
+
 if(EXISTS
         "${CMAKE_CURRENT_SOURCE_DIR}/private-build/scripts/test_package_desktop_release.py")
     add_test(NAME jxqy-desktop-release-package-tests
@@ -1229,6 +1233,21 @@ add_test(NAME jxqy-object-animation-runtime-tests COMMAND jxqy-npc-targeting-tes
 add_test(NAME jxqy-media-runtime-tests COMMAND jxqy-npc-targeting-tests --media-runtime)
 add_test(NAME jxqy-font-selection-tests COMMAND jxqy-npc-targeting-tests --font-selection)
 add_test(NAME jxqy-core-lifecycle-tests COMMAND jxqy-npc-targeting-tests --core-lifecycle)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT JXQY_FORCE_MOBILE_UI)
+    option(JXQY_ENABLE_LINUX_DESKTOP_WINDOW_TESTS
+        "Run native Wayland and X11 window tests (requires desktop sessions)" OFF)
+    if(JXQY_ENABLE_LINUX_DESKTOP_WINDOW_TESTS)
+        foreach(video_driver wayland x11)
+            add_test(NAME jxqy-desktop-display-settings-${video_driver}-tests
+                COMMAND jxqy-npc-targeting-tests --desktop-display-settings)
+            set_tests_properties(jxqy-desktop-display-settings-${video_driver}-tests PROPERTIES
+                ENVIRONMENT "SDL_VIDEO_DRIVER=${video_driver};JXQY_TEST_VIDEO_DRIVER=${video_driver}"
+                LABELS "desktop-window"
+                RUN_SERIAL TRUE
+                TIMEOUT 60)
+        endforeach()
+    endif()
+endif()
 if(WIN32 AND NOT JXQY_FORCE_MOBILE_UI)
     add_test(NAME jxqy-desktop-display-settings-tests
         COMMAND jxqy-npc-targeting-tests --desktop-display-settings)

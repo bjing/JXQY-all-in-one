@@ -23257,6 +23257,18 @@ bool runDesktopDisplaySettingsTests()
 	{
 		return false;
 	}
+	const char* videoDriver = SDL_GetCurrentVideoDriver();
+	std::cout << "Desktop display settings video driver="
+		<< (videoDriver ? videoDriver : "unknown") << '\n';
+	if (const char* expectedDriver = std::getenv("JXQY_TEST_VIDEO_DRIVER"))
+	{
+		if (!check(videoDriver && std::strcmp(videoDriver, expectedDriver) == 0,
+			"desktop display settings test uses the requested native backend"))
+		{
+			SDL_QuitSubSystem(SDL_INIT_VIDEO);
+			return false;
+		}
+	}
 	SDL_Window* window = SDL_CreateWindow("Desktop display settings regression",
 		800, 600, SDL_WINDOW_RESIZABLE);
 	if (!check(window != nullptr, "create a resizable native desktop window"))
